@@ -1,5 +1,6 @@
 # Progress
 
-## Step 1: Setup (in progress)
+## Step 1: Setup (done)
 
-- Created folders and the Python virtual environment
+- FastAPI health route and React app connected through the Vite proxy
+- Git repo set up and pushed to GitHub
