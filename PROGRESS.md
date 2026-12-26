@@ -11,3 +11,13 @@
 - Connected FastAPI backend to MySQL using SQLAlchemy and PyMySQL
 - Configured DATABASE_URL through .env
 - Created and verified users, chats and messages tables
+
+## Step 3: Authentication (done)
+
+- Implemented registration with Argon2 password hashing
+- Added request and response validation using Pydantic
+- Implemented login with JWT authentication
+- Stored JWT in an HTTP-only cookie with a 1-hour expiry
+- Created reusable get_current_user dependency
+- Implemented /me and logout endpoints
+- Verified authentication survives browser refresh
