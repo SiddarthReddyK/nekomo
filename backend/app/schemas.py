@@ -17,3 +17,7 @@ class UserResponse(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: SecretStr = Field(max_length=128)
+
+class GoogleLoginRequest(BaseModel):
+    credential: SecretStr
+

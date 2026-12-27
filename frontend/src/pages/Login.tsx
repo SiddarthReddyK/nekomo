@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { SyntheticEvent } from 'react'
 import { login } from '../lib/api'
 import type { User } from '../lib/api'
-
+import GoogleButton from '../components/GoogleButton'
 interface LoginProps {
   onLogin: (user: User) => void
   onRegister: () => void
@@ -69,7 +69,15 @@ export default function Login({
           {loading ? 'Logging in...' : 'Login'}
         </button>
       </form>
+      <p>or</p>
 
+      {!loading && (
+        <GoogleButton
+          onSuccess={onLogin}
+          onError={setError}
+          setLoading={setLoading}
+        />
+      )} 
       <p>
         Don't have an account?{' '}
         <button className="link" onClick={onRegister} disabled={loading}>

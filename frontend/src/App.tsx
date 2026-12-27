@@ -80,10 +80,11 @@ function App() {
     )
   }
 
-  if (page === 'register') {
+    if (page === 'register') {
     return (
       <Register
         onLogin={() => setPage('login')}
+        onGoogleLogin={setUser}
         onRegistered={() => {
           setMessage('Account created. Please log in.')
           setPage('login')

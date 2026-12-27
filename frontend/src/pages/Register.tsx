@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import type { SyntheticEvent } from 'react'
 import { register } from '../lib/api'
+import type { User } from '../lib/api'
+import GoogleButton from '../components/GoogleButton'
 
 interface RegisterProps {
   onRegistered: () => void
   onLogin: () => void
+  onGoogleLogin: (user: User) => void
 }
 
 export default function Register({
   onRegistered,
   onLogin,
+  onGoogleLogin,
 }: RegisterProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -81,7 +85,15 @@ export default function Register({
           {loading ? 'Creating account...' : 'Register'}
         </button>
       </form>
+      <p>or</p>
 
+      {!loading && (
+        <GoogleButton
+          onSuccess={onGoogleLogin}
+          onError={setError}
+          setLoading={setLoading}
+        />
+      )} 
       <p>
         Already have an account?{' '}
         <button className="link" onClick={onLogin} disabled={loading}>

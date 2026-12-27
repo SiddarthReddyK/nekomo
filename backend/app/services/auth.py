@@ -4,7 +4,16 @@ from uuid import UUID
 import jwt
 from pwdlib import PasswordHash
 
-from app.config import JWT_SECRET, JWT_ALGORITHM, JWT_EXPIRE_MINUTES
+from google.auth import exceptions
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
+
+from app.config import (
+    JWT_SECRET,
+    JWT_ALGORITHM,
+    JWT_EXPIRE_MINUTES,
+    GOOGLE_CLIENT_ID,
+)
 
 password_hasher = PasswordHash.recommended()
 
@@ -37,4 +46,26 @@ def decode_access_token(token: str) -> UUID | None:
         return UUID(payload["sub"])
 
     except (jwt.InvalidTokenError, ValueError):
+        return None
+
+def verify_google_token(credential: str) -> dict | None:
+    try:
+        payload = id_token.verify_oauth2_token(
+            credential,
+            google_requests.Request(),
+            GOOGLE_CLIENT_ID,
+        )
+
+        if payload.get("email_verified") is not True:
+            return None
+
+        if not payload.get("email") or not payload.get("sub"):
+            return None
+
+        return payload
+
+    except exceptions.TransportError:
+        raise
+
+    except (ValueError, exceptions.GoogleAuthError):
         return None

@@ -74,3 +74,25 @@ export async function logout(): Promise<void> {
     throw new Error('Logout failed')
   }
 }
+
+export async function googleLogin(credential: string): Promise<User> {
+  const response = await fetch('/api/auth/google', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ credential }),
+  })
+
+  if (!response.ok) {
+    const data = await response.json()
+
+    throw new Error(
+      typeof data.detail === 'string'
+        ? data.detail
+        : 'Google login failed'
+    )
+  }
+
+  return response.json()
+}

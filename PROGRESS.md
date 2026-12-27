@@ -30,3 +30,15 @@
 - Implemented authentication check on app startup
 - Verified login persistence and logout through the frontend
 - Kept styling separate from component logic
+
+## Step 4: Google authentication
+
+- Configured Google OAuth client and authorized localhost origins
+- Integrated Google Identity Services with React
+- Added reusable GoogleButton component
+- Implemented POST /api/auth/google
+- Verified Google ID tokens on the backend
+- Implemented Google account creation and returning-user login
+- Restricted automatic account linking to verified Gmail and Workspace accounts
+- Added password-login guidance for rejected account linking
+- Reused existing JWT cookie authentication
