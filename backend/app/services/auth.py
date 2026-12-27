@@ -69,3 +69,4 @@ def verify_google_token(credential: str) -> dict | None:
 
     except (ValueError, exceptions.GoogleAuthError):
         return None
+

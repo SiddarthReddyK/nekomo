@@ -21,3 +21,22 @@ class LoginRequest(BaseModel):
 class GoogleLoginRequest(BaseModel):
     credential: SecretStr
 
+class ChatCreateRequest(BaseModel):
+    first_message: str = Field(
+        min_length=1,
+        max_length=10000, 
+        pattern=r"\S",
+    )
+
+class ChatResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    title: str
+
+class MessageCreateRequest(BaseModel):
+    content: str = Field(
+        min_length=1,
+        max_length=10000,
+        pattern=r"\S",
+    )
