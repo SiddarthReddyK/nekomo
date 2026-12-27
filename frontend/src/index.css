@@ -3,3 +3,45 @@ body {
   padding: 24px;
   font-family: Arial, sans-serif;
 }
+
+.auth-page {
+  max-width: 360px;
+  margin: 60px auto;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input,
+button {
+  padding: 10px;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: blue;
+  text-decoration: underline;
+}
+
+.error {
+  color: red;
+}
+
+.success {
+  color: green;
+}

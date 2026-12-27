@@ -21,3 +21,12 @@
 - Created reusable get_current_user dependency
 - Implemented /me and logout endpoints
 - Verified authentication survives browser refresh
+
+## Step 3.4: Frontend authentication (done)
+
+- Created Login and Register pages
+- Created shared API functions in lib/api.ts
+- Connected frontend to all four authentication endpoints
+- Implemented authentication check on app startup
+- Verified login persistence and logout through the frontend
+- Kept styling separate from component logic
