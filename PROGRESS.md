@@ -42,3 +42,13 @@
 - Restricted automatic account linking to verified Gmail and Workspace accounts
 - Added password-login guidance for rejected account linking
 - Reused existing JWT cookie authentication
+
+## Step 5: AI model integration (done)
+
+- Integrated Gemini and Groq Python SDKs
+- Configured interchangeable providers and models through .env
+- Created stream_reply() in services/llm.py
+- Implemented streaming responses and conversation history
+- Added a shared Nekomo system prompt for both providers
+- Verified conversation history through terminal testing
+- Removed temporary test code

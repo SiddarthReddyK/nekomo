@@ -51,7 +51,7 @@ The API key stays in the backend only.
 1. Backend checks the login and that the chat belongs to this user.
 2. Saves the user message.
 3. Loads the last 20 messages as context.
-4. Calls the model with streaming on.
+4. Calls Gemini or Groq with streaming on and the system prompt "You are Nekomo, a friendly, concise chatbot."
 5. Sends each piece to the browser as it arrives.
 6. Saves the full reply at the end. If stopped or failed, saves the partial text with that status.
 
