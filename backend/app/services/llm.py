@@ -62,4 +62,3 @@ def stream_reply(history: list[dict[str, str]]) -> Iterator[str]:
                         yield text
     else:
         raise ValueError("Unsupported LLM provider")
-

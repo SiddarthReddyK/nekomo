@@ -1,12 +1,12 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 import jwt
-from pwdlib import PasswordHash
-
 from google.auth import exceptions
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
+from pwdlib import PasswordHash
 
 from app.config import (
     JWT_SECRET,
@@ -17,13 +17,16 @@ from app.config import (
 
 password_hasher = PasswordHash.recommended()
 
-DUMMY_HASH = password_hasher.hash("dummy-password")
+DUMMY_HASH = password_hasher.hash(secrets.token_urlsafe(32))
+
 
 def hash_password(password: str) -> str:
     return password_hasher.hash(password)
 
+
 def verify_password(password: str, hashed_password: str) -> bool:
     return password_hasher.verify(password, hashed_password)
+
 
 def create_access_token(user_id: UUID) -> str:
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=JWT_EXPIRE_MINUTES)
@@ -33,6 +36,7 @@ def create_access_token(user_id: UUID) -> str:
         "exp": expires_at,
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
 
 def decode_access_token(token: str) -> UUID | None:
     try:
@@ -48,7 +52,11 @@ def decode_access_token(token: str) -> UUID | None:
     except (jwt.InvalidTokenError, ValueError):
         return None
 
+
 def verify_google_token(credential: str) -> dict | None:
+    if not GOOGLE_CLIENT_ID.strip():
+        return None
+
     try:
         payload = id_token.verify_oauth2_token(
             credential,
@@ -69,4 +77,3 @@ def verify_google_token(credential: str) -> dict | None:
 
     except (ValueError, exceptions.GoogleAuthError):
         return None
-

@@ -93,7 +93,7 @@ function App() {
     )
   }
 
-    if (page === 'register') {
+  if (page === 'register') {
     return (
       <Register
         onLogin={() => setPage('login')}

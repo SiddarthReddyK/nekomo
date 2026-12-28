@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from google.auth.exceptions import TransportError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,9 +21,9 @@ from app.services.auth import (
     verify_google_token,
     DUMMY_HASH,
 )
-from google.auth.exceptions import TransportError
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
+
 
 def set_auth_cookie(response: Response, user: User):
     token = create_access_token(user.id)
@@ -36,10 +37,11 @@ def set_auth_cookie(response: Response, user: User):
         max_age=JWT_EXPIRE_MINUTES * 60,
     )
 
+
 def get_current_user(
-        request: Request,
-        db: Session = Depends(get_db),
-    ) -> User:
+    request: Request,
+    db: Session = Depends(get_db),
+) -> User:
     token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(
@@ -62,7 +64,6 @@ def get_current_user(
 
     return user
 
-# registration endpoint
 
 @router.post("/register", response_model=UserResponse, status_code=201)
 def register(data: RegisterRequest, db: Session = Depends(get_db)):
@@ -78,7 +79,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     except IntegrityError as error:
         db.rollback()
 
-        if error.orig.args[0] == 1062:
+        if db.scalar(select(User.id).where(User.email == data.email)) is not None:
             raise HTTPException(
                 status_code=409,
                 detail="Email already registered",
@@ -88,7 +89,6 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     db.refresh(user)
     return user
 
-# login endpoint
 
 @router.post("/login", response_model=UserResponse)
 def login(
@@ -112,12 +112,9 @@ def login(
             detail="Invalid email or password",
         )
 
-    token = create_access_token(user.id)
-
     set_auth_cookie(response, user)
     return user
 
-# Google login endpoint
 
 @router.post("/google", response_model=UserResponse)
 def google_login(
@@ -177,7 +174,8 @@ def google_login(
             or bool(payload.get("hd"))
         )
 
-        if not authoritative:
+        # MySQL collations may consider distinct email spellings equivalent.
+        if not authoritative or user.email.lower() != email:
             raise HTTPException(
                 status_code=409,
                 detail=(
@@ -218,13 +216,11 @@ def google_login(
 
     return user
 
-# current user endpoint
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user
 
-# logout endpoint
 
 @router.post("/logout")
 def logout(response: Response):

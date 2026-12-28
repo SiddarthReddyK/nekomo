@@ -5,6 +5,10 @@ __pycache__/
 
 # Environment variables
 .env
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
 
 # Frontend
 node_modules/

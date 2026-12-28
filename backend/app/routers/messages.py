@@ -1,26 +1,26 @@
 import json
+import logging
 from datetime import timedelta
 from uuid import UUID, uuid4
 
 from anyio import CancelScope, to_thread
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import engine, get_db
 from app.models import Chat, Message, User
 from app.routers.auth import get_current_user
-from app.services.llm import stream_reply
 from app.schemas import MessageCreateRequest, MessageResponse
-
-import logging
+from app.services.llm import stream_reply
 
 router = APIRouter(prefix="/api/chats", tags=["Messages"])
 logger = logging.getLogger(__name__)
 
 MESSAGE_LIMIT = 10
 RATE_LIMIT_WINDOW = 60
+
 
 class ChatStreamingResponse(StreamingResponse):
     def __init__(self, generator, **kwargs):
@@ -34,8 +34,10 @@ class ChatStreamingResponse(StreamingResponse):
             with CancelScope(shield=True):
                 await to_thread.run_sync(self.generator.close)
 
+
 def sse_event(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
 
 @router.post("/{chat_id}/messages")
 def send_message(
@@ -90,7 +92,7 @@ def send_message(
             status_code=429,
             detail="Too many messages. Please try again shortly.",
         )
-    
+
     last_seq = db.scalar(
         select(func.max(Message.seq))
         .where(Message.chat_id == chat_id)
@@ -188,7 +190,7 @@ def send_message(
                 "done",
                 {"message_id": str(assistant_id)},
             )
-            
+
         elif status == "error":
             yield sse_event(
                 "error",
@@ -203,6 +205,7 @@ def send_message(
             "X-Accel-Buffering": "no",
         },
     )
+
 
 @router.get("/{chat_id}/messages", response_model=list[MessageResponse])
 def get_messages(

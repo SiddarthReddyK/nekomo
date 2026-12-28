@@ -7,6 +7,8 @@ load_dotenv()
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 JWT_SECRET = os.environ["JWT_SECRET"]
+if not JWT_SECRET.strip():
+    raise ValueError("Set JWT_SECRET in backend/.env before starting the API")
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = 60
 

@@ -3,13 +3,12 @@ import { useMatch } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 
 import Composer from '../components/Composer'
+import Greeting from '../components/Greeting'
 import MessageList from '../components/MessageList'
 import Sidebar from '../components/Sidebar'
 import { useChatStore } from '../store/chatStore'
 import { getMessages } from '../lib/api'
 import type { User } from '../lib/api'
-
-import Greeting from '../components/Greeting'
 
 interface ChatProps {
   user: User
@@ -126,11 +125,11 @@ export default function Chat({
           )
         ) : (
           <>
-{!chatId && messages.length === 0 ? (
-  <Greeting name={user.name} />
-) : (
-  <MessageList key={chatId ?? 'new'} />
-)}
+            {!chatId && messages.length === 0 ? (
+              <Greeting name={user.name} />
+            ) : (
+              <MessageList key={chatId ?? 'new'} />
+            )}
 
             {error && <p className="error">{error}</p>}
 

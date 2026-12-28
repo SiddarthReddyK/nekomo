@@ -15,6 +15,7 @@ from app.schemas import (
 
 router = APIRouter(prefix="/api/chats", tags=["Chats"])
 
+
 @router.post("", response_model=ChatResponse, status_code=201)
 def create_chat(
     data: ChatCreateRequest,
@@ -31,6 +32,7 @@ def create_chat(
 
     return chat
 
+
 @router.get("", response_model=list[ChatResponse])
 def list_chats(
     db: Session = Depends(get_db),
@@ -43,6 +45,8 @@ def list_chats(
     ).all()
 
     return chats
+
+
 def get_owned_chat(
     chat_id: UUID,
     db: Session = Depends(get_db),
@@ -77,6 +81,7 @@ def rename_chat(
     db.refresh(chat)
 
     return chat
+
 
 @router.delete("/{chat_id}", status_code=204)
 def delete_chat(

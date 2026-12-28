@@ -125,6 +125,7 @@ export async function createChat(
 
   return response.json()
 }
+
 export async function streamMessage(
   chatId: string,
   content: string,
@@ -180,7 +181,7 @@ export async function streamMessage(
 
       buffer += value
 
-      const events = buffer.split('\n\n')
+      const events = buffer.split(/\r?\n\r?\n/)
 
       buffer = events.pop() ?? ''
 

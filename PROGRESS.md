@@ -109,3 +109,14 @@ Known limitation:
 
 - Refreshing a stopped conversation may reveal additional text
   already saved by the backend.
+
+## Step 10.1–10.4: Tests, cleanup and documentation
+
+- Added isolated API tests for sessions, Google linking, ownership, chat changes, limits and stream cleanup.
+- Added frontend tests for split SSE events, chat reuse, Stop and interrupted responses.
+- Checked Python dependencies, TypeScript, ESLint and the Vite production build.
+- Removed unused Vite starter files and documented local setup in README.md.
+- Added backend and frontend environment templates without credentials.
+- Live MySQL concurrency and external provider behavior remain manual checks.
+
+Deployment (10.5) is deferred.

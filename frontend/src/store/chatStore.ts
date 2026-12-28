@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { createChat, streamMessage } from '../lib/api'
-import { createTypingQueue } from '../lib/typingQueue'
+import { createChat, streamMessage } from '../lib/api.ts'
+import { createTypingQueue } from '../lib/typingQueue.ts'
 
 export interface ChatMessage {
   id: string
