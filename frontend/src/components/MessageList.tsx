@@ -62,6 +62,17 @@ export default function MessageList() {
                   {message.content}
                 </ReactMarkdown>
               </div>
+              {message.status === 'stopped' && (
+                <p className="message-status">
+                  Generation stopped
+                </p>
+              )}
+
+              {message.status === 'error' && (
+                <p className="message-status">
+                  Generation failed
+                </p>
+              )}
             </>
           )}
         </div>

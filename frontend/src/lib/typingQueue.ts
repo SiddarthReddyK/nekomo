@@ -4,9 +4,10 @@ export function createTypingQueue(
   const queue: string[] = []
 
   let typing: Promise<void> | null = null
+  let stopped = false
 
   async function processQueue() {
-    while (queue.length > 0) {
+    while (queue.length > 0 && !stopped) {
       let characters = 2
 
       if (queue.length > 600) {
@@ -30,11 +31,18 @@ export function createTypingQueue(
   }
 
   function add(text: string) {
+    if (stopped) return
+
     queue.push(...Array.from(text))
 
     if (!typing) {
       typing = processQueue()
     }
+  }
+
+  function stop() {
+    stopped = true
+    queue.length = 0
   }
 
   async function finish() {
@@ -43,5 +51,5 @@ export function createTypingQueue(
     }
   }
 
-  return { add, finish }
+  return { add, finish, stop }
 }

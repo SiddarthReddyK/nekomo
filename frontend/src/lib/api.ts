@@ -100,13 +100,17 @@ export async function googleLogin(credential: string): Promise<User> {
 export interface Chat {
   id: string
   title: string
+  created_at: string
+  updated_at: string
 }
 
 export async function createChat(
-  firstMessage: string
+  firstMessage: string,
+  signal?: AbortSignal
 ): Promise<Chat> {
   const response = await fetch('/api/chats', {
     method: 'POST',
+    signal,
     headers: {
       'Content-Type': 'application/json',
     },
@@ -136,14 +140,24 @@ export async function streamMessage(
     signal,
   })
 
-  if (!response.ok) {
-    const data = await response.json()
+  if (response.status === 401) {
+    throw new Error('Your session has expired. Please log in again.')
+  }
 
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Failed to send message'
-    )
+  if (response.status === 404) {
+    throw new Error('This conversation no longer exists.')
+  }
+
+  if (response.status === 429) {
+    throw new Error('Too many messages. Please try again shortly.')
+  }
+
+  if (response.status === 422) {
+    throw new Error('Please check your message length and content.')
+  }
+
+  if (!response.ok) {
+    throw new Error('Unable to send message. Please try again.')
   }
 
   if (!response.body) {
@@ -193,7 +207,9 @@ export async function streamMessage(
         } else if (eventType === 'done') {
           return data.message_id
         } else if (eventType === 'error') {
-          throw new Error(data.message)
+          throw new Error(
+            'Nekomo could not finish the response. Please try again.'
+          )
         }
       }
     }
@@ -201,5 +217,71 @@ export async function streamMessage(
     throw new Error('Stream ended unexpectedly')
   } finally {
     reader.releaseLock()
+  }
+}
+
+export async function getChats(): Promise<Chat[]> {
+  const response = await fetch('/api/chats')
+
+  if (!response.ok) {
+    throw new Error('Failed to load conversations')
+  }
+
+  return response.json()
+}
+
+export interface SavedMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  status: 'complete' | 'stopped' | 'error'
+  seq: number
+  created_at: string
+}
+
+export async function getMessages(
+  chatId: string
+): Promise<SavedMessage[]> {
+  const response = await fetch(
+    `/api/chats/${chatId}/messages`
+  )
+
+  if (response.status === 404) {
+    throw new Error('Conversation not found')
+  }
+
+  if (!response.ok) {
+    throw new Error('Failed to load messages')
+  }
+
+  return response.json()
+}
+
+export async function renameChat(
+  chatId: string,
+  title: string
+): Promise<Chat> {
+  const response = await fetch(`/api/chats/${chatId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ title }),
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to rename chat')
+  }
+
+  return response.json()
+}
+
+export async function deleteChat(chatId: string): Promise<void> {
+  const response = await fetch(`/api/chats/${chatId}`, {
+    method: 'DELETE',
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to delete chat')
   }
 }

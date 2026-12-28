@@ -6,6 +6,7 @@ export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
+  status?: 'complete' | 'stopped' | 'error'
 }
 
 interface ChatState {
@@ -14,8 +15,15 @@ interface ChatState {
   streamingText: string
   isStreaming: boolean
   error: string | null
+  controller: AbortController | null
 
-  sendMessage: (content: string) => Promise<void>
+  sendMessage: (
+    content: string,
+    onChatCreated?: (chatId: string) => void
+  ) => Promise<void>
+
+  stopGeneration: () => void
+  loadChat: (chatId: string, messages: ChatMessage[]) => void
   resetChat: () => void
 }
 
@@ -25,18 +33,25 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   streamingText: '',
   isStreaming: false,
   error: null,
+  controller: null,
 
-  sendMessage: async (content) => {
+  sendMessage: async (content, onChatCreated) => {
     const text = content.trim()
 
     if (!text || get().isStreaming) {
       return
     }
 
+    const controller = new AbortController()
+
+    let receivedText = ''
+    let messageId: string | undefined
+
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
       role: 'user',
       content: text,
+      status: 'complete',
     }
 
     set(state => ({
@@ -44,68 +59,108 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       streamingText: '',
       isStreaming: true,
       error: null,
+      controller,
     }))
+
+    const typingQueue = createTypingQueue(piece => {
+      set(state => ({
+        streamingText: state.streamingText + piece,
+      }))
+    })
+
+    controller.signal.addEventListener('abort', () => {
+      typingQueue.stop()
+    })
+
+    let status: ChatMessage['status'] = 'complete'
 
     try {
       let chatId = get().chatId
 
       if (!chatId) {
-        const chat = await createChat(text)
+        const chat = await createChat(text, controller.signal)
+        controller.signal.throwIfAborted()
 
         chatId = chat.id
 
         set({ chatId })
+        onChatCreated?.(chatId)
       }
 
-      const typingQueue = createTypingQueue(piece => {
-        set(state => ({
-          streamingText: state.streamingText + piece,
-        }))
-      })
+      controller.signal.throwIfAborted()
 
-      let messageId: string
+      messageId = await streamMessage(
+        chatId,
+        text,
+        piece => {
+          receivedText += piece
+          typingQueue.add(piece)
+        },
+        controller.signal
+      )
 
-      try {
-        messageId = await streamMessage(
-          chatId,
-          text,
-          piece => typingQueue.add(piece)
-        )
-      } finally {
-        await typingQueue.finish()
-      }
-
-      const assistantMessage: ChatMessage = {
-        id: messageId,
-        role: 'assistant',
-        content: get().streamingText,
-      }
-
-      set(state => ({
-        messages: [...state.messages, assistantMessage],
-        streamingText: '',
-      }))
+      await typingQueue.finish()
+      // Stop can happen after the server finishes but before typing catches up.
+      controller.signal.throwIfAborted()
     } catch (error) {
-      set({
-        error: error instanceof Error
-          ? error.message
-          : 'Failed to send message',
-      })
+      typingQueue.stop()
+
+      if (controller.signal.aborted) {
+        status = 'stopped'
+      } else {
+        status = 'error'
+
+        set({
+          error: error instanceof Error
+            ? error.message
+            : 'Failed to generate response',
+        })
+      }
     } finally {
-      set({ isStreaming: false })
+      set(state => {
+        const reply: ChatMessage = {
+          id: messageId ?? crypto.randomUUID(),
+          role: 'assistant',
+          content: status === 'stopped' ? state.streamingText : receivedText,
+          status,
+        }
+
+        return {
+          messages: reply.content || status === 'stopped'
+            ? [...state.messages, reply]
+            : state.messages,
+          streamingText: '',
+          isStreaming: false,
+          controller: null,
+        }
+      })
     }
   },
 
+  stopGeneration: () => {
+    get().controller?.abort()
+  },
+
+  loadChat: (chatId, messages) => {
+    if (get().isStreaming) return
+
+    set({
+      chatId,
+      messages,
+      streamingText: '',
+      error: null,
+    })
+  },
+
   resetChat: () => {
-    if (get().isStreaming) {
-      return
-    }
+    if (get().isStreaming) return
 
     set({
       chatId: null,
       messages: [],
       streamingText: '',
       isStreaming: false,
+      controller: null,
       error: null,
     })
   },

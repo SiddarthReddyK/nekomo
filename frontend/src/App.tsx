@@ -5,6 +5,8 @@ import Chat from './pages/Chat'
 import { getMe, logout } from './lib/api'
 import { useChatStore } from './store/chatStore'
 import type { User } from './lib/api'
+import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -13,8 +15,9 @@ function App() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
-
+  const navigate = useNavigate()
   const resetChat = useChatStore(state => state.resetChat)
+  const queryClient = useQueryClient()
 
 
   useEffect(() => {
@@ -50,7 +53,9 @@ function App() {
 
     try {
       await logout()
+      queryClient.clear()
       resetChat()
+      navigate('/', { replace: true })
       setUser(null)
       setPage('login')
       setMessage('')

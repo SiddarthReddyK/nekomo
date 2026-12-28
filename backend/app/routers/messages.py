@@ -12,7 +12,7 @@ from app.database import engine, get_db
 from app.models import Chat, Message, User
 from app.routers.auth import get_current_user
 from app.services.llm import stream_reply
-from app.schemas import MessageCreateRequest
+from app.schemas import MessageCreateRequest, MessageResponse
 
 import logging
 
@@ -203,3 +203,31 @@ def send_message(
             "X-Accel-Buffering": "no",
         },
     )
+
+@router.get("/{chat_id}/messages", response_model=list[MessageResponse])
+def get_messages(
+    chat_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    chat = db.scalar(
+        select(Chat)
+        .where(
+            Chat.id == chat_id,
+            Chat.user_id == current_user.id,
+        )
+    )
+
+    if chat is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Chat not found",
+        )
+
+    messages = db.scalars(
+        select(Message)
+        .where(Message.chat_id == chat.id)
+        .order_by(Message.seq.asc())
+    ).all()
+
+    return messages

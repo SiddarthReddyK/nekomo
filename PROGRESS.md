@@ -79,3 +79,33 @@
 - Added Enter to send and Shift+Enter for multiline input
 - Verified conversation context within an active chat
 - Improved backend generation error logging
+
+## Step 8: Persistent chat history and sidebar (done)
+
+- Implemented authenticated chat listing and message history
+- Added rename and delete endpoints with ownership checks
+- Integrated TanStack Query for server data management
+- Built sidebar with saved conversations
+- Added new chat functionality
+- Implemented URL-based navigation using React Router
+- Restored active conversations after browser refresh
+- Enabled switching and continuing previous conversations
+- Added three-dot menu with rename and delete controls
+- Added deletion confirmation and cache invalidation
+- Verified conversation isolation and persistence
+
+## Step 9: Remaining chat features (done)
+
+- Added personalized time-based greetings
+- Added upload placeholder with Coming soon tooltip
+- Implemented a single Stop button using AbortController
+- Added typing queue cancellation
+- Preserved visible partial responses when stopping
+- Added stopped and failed message indicators
+- Improved frontend error handling
+- Verified Stop behavior during generation and typing
+
+Known limitation:
+
+- Refreshing a stopped conversation may reveal additional text
+  already saved by the backend.
