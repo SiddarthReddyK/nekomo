@@ -154,9 +154,16 @@ def send_message(
             if pieces:
                 status = "complete"
             else:
+                logger.warning("Model returned an empty response")
                 status = "error"
 
-        except Exception:
+        except Exception as error:
+            logger.error(
+                "Model reply failed: %s, status=%s",
+                type(error).__name__,
+                getattr(error, "status_code", None)
+                or getattr(error, "code", None),
+            )
             status = "error"
 
         finally:
@@ -181,7 +188,7 @@ def send_message(
                 "done",
                 {"message_id": str(assistant_id)},
             )
-            logger.exception("Model reply failed")
+            
         elif status == "error":
             yield sse_event(
                 "error",

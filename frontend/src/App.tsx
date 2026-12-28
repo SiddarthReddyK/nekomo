@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Chat from './pages/Chat'
 import { getMe, logout } from './lib/api'
+import { useChatStore } from './store/chatStore'
 import type { User } from './lib/api'
 
 function App() {
@@ -10,6 +12,10 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  const resetChat = useChatStore(state => state.resetChat)
+
 
   useEffect(() => {
     let ignore = false
@@ -40,14 +46,19 @@ function App() {
   }, [])
 
   async function handleLogout() {
+    setLoggingOut(true)
+
     try {
       await logout()
+      resetChat()
       setUser(null)
       setPage('login')
       setMessage('')
       setError('')
     } catch {
       setError('Logout failed')
+    } finally {
+      setLoggingOut(false)
     }
   }
 
@@ -57,15 +68,12 @@ function App() {
 
   if (user) {
     return (
-      <div className="auth-page">
-        <h1>Nekomo</h1>
-        <p>Logged in as {user.name}</p>
-        <p>{user.email}</p>
-
-        {error && <p className="error">{error}</p>}
-
-        <button onClick={handleLogout}>Logout</button>
-      </div>
+      <Chat
+        user={user}
+        onLogout={handleLogout}
+        logoutError={error}
+        loggingOut={loggingOut}
+      />
     )
   }
 
